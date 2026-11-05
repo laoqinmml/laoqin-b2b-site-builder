@@ -1,8 +1,8 @@
 # laoqin-b2b-site-builder · B2B 独立站 / 落地页建站技能
 
-> 原名 `laoqin-langding-pages`（`langding` 是 `landing` 的拼写错误，也看不出「B2B 建站」）。仓库改名后旧地址仍会自动跳转。
-
 > 帮 B2B 企业主把产品、工厂、服务信息做成 Astro 落地页，发布到 Cloudflare Pages，并且真能收到询盘。
+>
+> 更名说明：原名 `laoqin-langding-pages`（`langding` 是 `landing` 的拼写错误，也看不出「B2B 建站」）。旧仓库地址会 301 跳转到新地址。
 
 这是一个给 AI agent（Codex / Claude Code 等）用的技能包：**用户只回答几个问题，结构、文案骨架、设计、SEO、表单和部署都由 agent 完成。**
 
