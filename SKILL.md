@@ -1,6 +1,6 @@
 ---
 name: laoqin-b2b-site-builder
-description: 通用落地页技能：帮 B2B 企业主把产品/工厂/服务信息做成 Astro 落地页，发布到 Cloudflare Pages 收询盘。触发场景：「做一个落地页」「做官网」「外贸独立站」「参考这个站设计落地页」「按这张截图做」「按这份 DESIGN.md 做」「refero 风格」「screenshot to code」「给我几个完全不同的版本」「多风格首页」「比稿」「从参考页抓事实写文案」「astro 建站」「部署到 Cloudflare」「网站要能收询盘」「截图自审」「生成配图」——客户给 DESIGN.md 或网站截图时，先按它定风格再出草稿。默认交付：Astro 静态站 + 询盘表单 + Cloudflare Pages 上线，企业主只需回答几个问题。
+description: B2B 建站技能（落地页 / 独立站）：帮 B2B 企业主把产品/工厂/服务信息做成 Astro 站点，发布到 Cloudflare Pages 收询盘。触发场景：「做一个落地页」「做官网」「外贸独立站」「参考这个站设计落地页」「按这张截图做」「按这份 DESIGN.md 做」「refero 风格」「screenshot to code」「给我几个完全不同的版本」「多风格首页」「比稿」「从参考页抓事实写文案」「astro 建站」「部署到 Cloudflare」「网站要能收询盘」「截图自审」「生成配图」——客户给 DESIGN.md 或网站截图时，先按它定风格再出草稿。默认交付：Astro 静态站 + 询盘表单 + Cloudflare Pages 上线，企业主只需回答几个问题。
 license: MIT
 metadata:
   renamed_from: laoqin-langding-pages
