@@ -1,4 +1,6 @@
-# laoqin-langding-pages · 落地页 / 独立站技能
+# laoqin-b2b-site-builder · B2B 独立站 / 落地页建站技能
+
+> 原名 `laoqin-langding-pages`（`langding` 是 `landing` 的拼写错误，也看不出「B2B 建站」）。仓库改名后旧地址仍会自动跳转。
 
 > 帮 B2B 企业主把产品、工厂、服务信息做成 Astro 落地页，发布到 Cloudflare Pages，并且真能收到询盘。
 
@@ -20,13 +22,13 @@
 ## 安装
 
 ```bash
-git clone https://github.com/laoqinmml/laoqin-langding-pages.git ~/.codex/skills/laoqin-langding-pages
+git clone https://github.com/laoqinmml/laoqin-b2b-site-builder.git ~/.codex/skills/laoqin-b2b-site-builder
 ```
 
 Windows PowerShell：
 
 ```powershell
-git clone https://github.com/laoqinmml/laoqin-langding-pages.git "$env:USERPROFILE\.codex\skills\laoqin-langding-pages"
+git clone https://github.com/laoqinmml/laoqin-b2b-site-builder.git "$env:USERPROFILE\.codex\skills\laoqin-b2b-site-builder"
 ```
 
 装完新开一轮对话即可触发（说「做一个落地页」「做官网」「astro 建站」都行）。
