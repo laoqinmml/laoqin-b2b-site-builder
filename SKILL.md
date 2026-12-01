@@ -108,6 +108,8 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 
 让用户自己跑 `wrangler login`，**永远不要索取 Cloudflare 密码**。要落库或发邮件时，先把密钥配好再**重新部署**（Pages 密钥只对新部署生效）。完整命令、密钥分类、D1 / Turnstile / Resend 接线、域名绑定、线上验证，见 [references/deploy-cloudflare.md](references/deploy-cloudflare.md)。
 
+新建 DMARC 记录默认不配置 `rua` / `ruf` 报告接收地址，只有用户明确要求才启用报告邮件；已有记录的保留与关闭规则见上述部署参考。
+
 ### 6. 上线后
 
 确认线上 URL 能打开、手机能看、表单能收到；接 Google Search Console 并提交 sitemap；预售期保持 noindex 三层锁，客户确认后再解锁。需要持续出内容时走 [references/content-and-keywords.md](references/content-and-keywords.md)。

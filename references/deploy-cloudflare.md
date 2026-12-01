@@ -118,6 +118,13 @@ npx wrangler pages secret bulk cf-secrets.json --project-name <project>
 
 发件域名先在 Resend 里验证，否则只能从 `onboarding@resend.dev` 发测试邮件。MailChannels 免费发信已停服，不要照抄老教程。
 
+### DMARC：默认不发送报告邮件
+
+- 配置邮件域名时检查 SPF、DKIM 和 DMARC；新建 DMARC 记录采用与现有邮件策略兼容的策略，默认不配置 `rua`（汇总报告）或 `ruf`（失败报告），不把业务收件邮箱或 `NOTIFY_EMAIL` 自动用作报告接收地址。只有用户明确要求报告时才配置指定地址。
+- 接管已有站点时，先读取当前 DNS，保留已有报告配置，除非用户要求关闭或更改；不因新站默认值覆盖现有记录。
+- 用户要求关闭 DMARC 提醒时，先备份当前记录，只移除对应的 `rua` / `ruf` 报告地址，保留其他标签及其值，不删除整条 DMARC 记录，也不降低原有认证策略。
+- 保存后通过 Provider 回读验证；DNS 生效后停止请求报告，已排队的报告仍可能短暂到达。询盘通知邮件继续按原配置发送。
+
 ## noindex 三层锁（预售期）
 
 三处必须同时改，漏一处就白锁：
