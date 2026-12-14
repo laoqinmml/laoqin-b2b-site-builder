@@ -63,6 +63,14 @@ npm run build      # 产物在 dist/
 
 完整流程与规矩见 [SKILL.md](SKILL.md)。
 
+多页站内链包含：目录 → 系列 → 型号的双向入口、可见面包屑与结构化数据同步、按业务关系推荐产品、应用场景到产品的正文链接。详见 [内链规则与验收](references/internal-linking.md)。构建后可用无依赖的 Python 工具检查断链、页内锚点及首页到产品的点击深度：
+
+```bash
+python scripts/audit-internal-links.py starter/dist --site https://example.com --product-prefix /products/ --json internal-links-report.json
+```
+
+脚本检查构建 HTML；CMS/SSR 运行时输出及正式站 HTTP 状态仍需在线验证。
+
 ## 目录结构
 
 | 路径 | 说明 |

@@ -28,6 +28,8 @@ metadata:
 
 需要多页（产品页 / 博客 / 案例 / FAQ）时再扩展，规则见 [references/astro-project.md](references/astro-project.md)。
 
+多页目录、系列/型号关系或既有站内链优化：按 [内链规则与验收](references/internal-linking.md) 补齐正文入口、可见面包屑、相关推荐和配套设备链接；构建后运行 `scripts/audit-internal-links.py` 检查断链、锚点和点击深度。
+
 不做：需要登录、数据库、计费、用户角色的动态 SaaS；WordPress 主题开发；用户明确要求每页手写、不接受 agent 参与。
 
 ## 全程守的八条
