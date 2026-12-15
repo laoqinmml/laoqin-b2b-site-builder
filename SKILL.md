@@ -129,6 +129,8 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 
 **C. 多页 / SEO 内容站** —— 要产品页、博客、案例、FAQ 时，按 [references/astro-project.md](references/astro-project.md) 的页面类型与依赖规则扩展，内容生产走 [references/content-and-keywords.md](references/content-and-keywords.md)。
 
+**独立 Sanity 后台** —— 产品、分类和文章由运营人员维护时，按 [Sanity 接入与排错](references/sanity-astro-pages.md) 建模、接入 Astro，并用一款真实产品验证到正式域名。
+
 ## 交付前检查
 
 - `npm run build` 真跑过，产物在 `dist/`
