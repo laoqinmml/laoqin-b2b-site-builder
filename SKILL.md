@@ -21,7 +21,7 @@ metadata:
 | 技术栈 | Astro 静态站（`output: 'static'`） |
 | 页面 | 单页落地页（首页就是落地页）：导航 → 首屏 → 卖点 → 应用/产品 → 能力/产能 → 流程 → 资质 → 询盘表单 → 页脚 |
 | 起始工程 | 复制 [starter/](starter/)，只需改 `src/config.ts` 和 `src/content.ts` |
-| 表单 | Pages Function `/api/contact`：蜜罐 → 校验 → Turnstile（配了就开）→ D1 落库（配了就写）→ Resend 通知（配了就发），缺配置自动降级并把状态说清楚 |
+| 表单 | Pages Function `/api/contact`：蜜罐 → 校验 → Turnstile（配了就开）→ D1 先落库 → Resend 内部通知 + 客户确认（默认必做）；缺配置列待办，按 [双邮件规范](references/inquiry-email-defaults.md) 验收 |
 | 部署 | Cloudflare Pages |
 | 语言 | 按目标市场；面向欧美默认英文，中文站也可以 |
 | SEO 底线 | 唯一 title/description、一个 H1、canonical、sitemap、robots、404；预售期用 noindex 三层锁 |
@@ -108,7 +108,7 @@ npx wrangler pages project create <project> --production-branch main            
 npx wrangler pages deploy dist --project-name <project> --branch main
 ```
 
-让用户自己跑 `wrangler login`，**永远不要索取 Cloudflare 密码**。要落库或发邮件时，先把密钥配好再**重新部署**（Pages 密钥只对新部署生效）。完整命令、密钥分类、D1 / Turnstile / Resend 接线、域名绑定、线上验证，见 [references/deploy-cloudflare.md](references/deploy-cloudflare.md)。
+让用户自己跑 `wrangler login`，**永远不要索取 Cloudflare 密码**。默认完成询盘落库和双邮件，详细要求见 [双邮件规范](references/inquiry-email-defaults.md)。先把密钥配好再**重新部署**（Pages 密钥只对新部署生效）。完整命令、密钥分类、D1 / Turnstile / Resend 接线、域名绑定、线上验证，见 [references/deploy-cloudflare.md](references/deploy-cloudflare.md)。
 
 新建 DMARC 记录默认不配置 `rua` / `ruf` 报告接收地址，只有用户明确要求才启用报告邮件；已有记录的保留与关闭规则见上述部署参考。
 
@@ -143,7 +143,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 - 图片：草稿用 `placehold.co` 占位（尺寸与版面比例一致）；上线前确认已全部换成真图，没换的在交付说明里写明
 - 用了 DESIGN.md 或参考截图时：硬规矩逐条对过（圆角、强调色出现次数、大小写、字距、阴影），并和参考图并排比一次
 - 表单：正常提交 / 蜜罐命中 / 伪造 token 被拒 / 重复提交被忽略（配了哪几项就测哪几项）
-- 接了邮件通知就确认真的收到了，不是只看到接口返回 200
+- 双邮件默认必做：内部通知和客户确认分别核对投递及实际收件；发件域名验证与业务邮箱接收分别检查，不能仅看接口 200。缺项标记待办，用户明确取消才豁免
 - 页面事实来源、没放的内容及原因、没验证的部分，都写进交付说明
 
 ## 常见坑
@@ -186,6 +186,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 | `references/third-party-motion.md` | 想嵌 React Bits / Vengeance UI / Animata 这类动效库时：三条接入路径、依赖代价、四条红线、决策表 |
 | `references/performance.md` | 性能预算与实测：`examples/_tools/perf.mjs` 怎么跑、动效与 React island 的真实开销对照、交付前必报的三个数字 |
 | `examples/_tools/optimize-images.mjs` | 把客户给的原图按宽度压成 WebP（首屏图可选出 AVIF），配 jobs.json 使用 |
+| `references/inquiry-email-defaults.md` | 默认必做的双邮件：配置、落库、独立状态、幂等重试、收发信验收 |
 | `references/deploy-cloudflare.md` | Cloudflare Pages 全流程：部署命令、密钥分类、D1/Turnstile/Resend、noindex 锁、域名、线上验证 |
 | `references/content-and-keywords.md` | 持续出内容：关键词导入、写作前分析、信息增益、反批量垃圾内容 |
 | `references/images.md` | 图片两阶段：placehold.co 语法与尺寸表、换真图、生图 API 的 jobs JSON 与边界 |
