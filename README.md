@@ -81,7 +81,7 @@ python scripts/audit-internal-links.py starter/dist --site https://example.com -
 | `references/design-directions.md` | 多方案设计：方向从主题怎么长出来、三轴不重叠、AI 默认味、截图自审与出图 |
 | `references/design-md.md` | 用 [styles.refero.design](https://styles.refero.design/) 的 `DESIGN.md` 定风格：结构解读、映射进 `tokens.css`、Do/Don't 转自检项 |
 | `references/screenshot-to-code.md` | 客户发来喜欢的网站截图：要什么样的截图、提取骨架/令牌、两条执行路径（含 [abi/screenshot-to-code](https://github.com/abi/screenshot-to-code)）、版权边界与并排自审 |
-| `references/images.md` | 图片两阶段：`placehold.co` 语法与尺寸表、换真图、生图 API 的 jobs JSON |
+| `references/images.md` | 图片阶段与尺寸、真实图片优化、生图 API，以及可选的产品图去背流程 |
 | `references/astro-project.md` | Astro 工程：目录、组件规矩、多页扩展与依赖规则、SEO/可访问性清单 |
 | `references/deploy-cloudflare.md` | 部署：命令、密钥三类、D1/Turnstile/Resend、noindex 锁、域名、线上验证 |
 | `references/content-and-keywords.md` | 持续出内容：关键词导入、写作前分析、信息增益、内链结构 |
@@ -92,6 +92,7 @@ python scripts/audit-internal-links.py starter/dist --site https://example.com -
 
 - **草稿阶段**一律用 [placehold.co](https://placehold.co/) 占位，尺寸与版面比例对齐（首屏 1600×1200、产品卡 800×600、场景卡 600×400、og 1200×630），底色/字色取设计令牌。
 - **客户确认后**换真实图片：实拍进 `public/images/`，没有实拍就用生图脚本 `examples/_tools/gen_images.py`（OpenAI 兼容接口，读 jobs JSON，出图即压缩）。
+- **可选产品图去背**：当实拍图背景残留影响页面时，先处理单张并检查实际页面底色上的边缘，确认后再更新 CMS 图片和重建静态站；细节见 [references/images.md](references/images.md)。
 - 占位图是外链，**上线前必须全部换掉**。
 
 细节见 [references/images.md](references/images.md)。

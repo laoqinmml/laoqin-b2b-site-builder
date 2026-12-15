@@ -39,7 +39,7 @@ metadata:
 3. **一次只做一版。** 用户要三个设计方向，也一版一版来，做完一版再开下一版。
 4. **事实只用用户给过的来源。** 参考页没写地址、电话、邮箱、客户名、销量、获奖，就一律不出现；缺了要显式说「这块我没编」。
 5. **截图看联系表，不逐张读原图。** 一张 1440×900 截图就是上千 token，用 `examples/_tools/sheet.py` 拼成一张再看。
-6. **图片分两阶段。** 草稿一律用 `placehold.co` 占位——尺寸按 [references/images.md](references/images.md) 的表格选，和版面比例对齐，不要随手写；客户确认后再换真实图片：有实拍就用实拍，没有就调生图 API（`examples/_tools/gen_images.py`）。
+6. **图片按阶段处理。** 草稿一律用 `placehold.co` 占位——尺寸按 [references/images.md](references/images.md) 的表格选，和版面比例对齐，不要随手写；客户确认后再换真实图片：有实拍就用实拍，没有就调生图 API（`examples/_tools/gen_images.py`）。实拍产品图仅在背景残留影响版面时，才按 [可选去背流程](references/images.md#可选流程产品图去背) 试处理和检查。
 7. **工具连续失败两次就停**，把报错原文给用户，不要原地重试第三遍。
 8. **不许声称做完了。** 交付要有真实 `npm run build` 输出、截图自审结果或线上验证结果兜底。
 
@@ -190,7 +190,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 | `references/inquiry-email-defaults.md` | 默认必做的双邮件：配置、落库、独立状态、幂等重试、收发信验收 |
 | `references/deploy-cloudflare.md` | Cloudflare Pages 全流程：部署命令、密钥分类、D1/Turnstile/Resend、noindex 锁、域名、线上验证 |
 | `references/content-and-keywords.md` | 持续出内容：关键词导入、写作前分析、信息增益、反批量垃圾内容 |
-| `references/images.md` | 图片两阶段：placehold.co 语法与尺寸表、换真图、生图 API 的 jobs JSON 与边界 |
+| `references/images.md` | 图片阶段与尺寸、真实图片优化、生图 API，以及可选的产品图去背流程 |
 | `templates/user-intake.md` | 分阶段问用户的采集模板（不要整张丢给用户） |
 | `templates/site-manifest.template.json` | 站点清单：业务信息、功能依赖、URL 规则、SEO 规则、部署参数 |
 | `templates/ai-accessibility-webmcp.md` | `llms.txt` / `webmcp.json` / 表单注释模板与检查项 |
