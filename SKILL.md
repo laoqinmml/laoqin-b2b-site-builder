@@ -135,6 +135,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 
 - `npm run build` 真跑过，产物在 `dist/`
 - 每页唯一 title/description、恰好一个 H1、canonical 正确
+- 全站文字字号不小于 14px；导航、页脚、产品卡片和图库链接具有 hover 与键盘焦点反馈
 - `dist/` 里有 `robots.txt`、`sitemap.xml`、`404`、`llms.txt`、`webmcp.json`
 - 手机 390 宽下 `scrollWidth === innerWidth`，无横向滚动
 - console 报错 0、4xx 0
