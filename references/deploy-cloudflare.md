@@ -109,7 +109,9 @@ npx wrangler pages secret bulk cf-secrets.json --project-name <project>
 
 widget 和服务端 siteverify **两处都要有**，只做前端等于没做。测试密钥（`1x…`）任何 token 都通过，上线前必须换成真实密钥。
 
-## 邮件通知（Resend）
+## 双邮件通知（Resend，默认必做）
+
+按 [询盘双邮件规范](inquiry-email-defaults.md) 实现内部通知和客户确认，分别保存状态、幂等键与投递事件。旧 starter 的单个 `mail_status` 仅代表旧实现，必须扩展两通道后验收。发信域名验证不代表业务邮箱能收信；还需确认接收 MX、实际邮箱或转发目标。
 
 ```bash
 echo '{"RESEND_API_KEY":"re_xxx","NOTIFY_EMAIL":"sales@yourdomain.com","FROM_EMAIL":"website@yourdomain.com"}' > cf-secrets.json
@@ -151,7 +153,7 @@ Pages 项目 → Custom domains → 添加域名，按提示在 DNS 里加 CNAME
 - [ ] 线上首页能打开，手机能看，无横向滚动
 - [ ] `curl -I` 看响应头，robots 状态与预期一致（预售期有 `x-robots-tag`，上线后没有）
 - [ ] `/robots.txt`、`/sitemap-index.xml`、`/llms.txt`、`/webmcp.json` 都能访问
-- [ ] 表单能提交，且**邮件真的收到了**（不是只看到接口 200）
+- [ ] 表单能提交，内部通知和客户确认分别核对投递及实际收件（不是只看到接口 200）；缺项记为待办
 - [ ] D1 里有记录，`mail_status` 有值
 - [ ] 表单四态都测过：正常 / 蜜罐命中 / 伪造 token 被拒 / 重复提交被忽略
 - [ ] Google Search Console 接上并提交 sitemap（解锁 noindex 之后）
