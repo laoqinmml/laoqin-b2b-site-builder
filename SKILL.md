@@ -26,7 +26,7 @@ metadata:
 | 语言 | 按目标市场；面向欧美默认英文，中文站也可以 |
 | SEO 底线 | 唯一 title/description、一个 H1、canonical、sitemap、robots、404；预售期用 noindex 三层锁 |
 
-需要多页（产品页 / 博客 / 案例 / FAQ）时再扩展，规则见 [references/astro-project.md](references/astro-project.md)。
+需要多页（产品页 / 博客 / 案例 / FAQ）时再扩展，URL、导航分组、工厂定位、FAQ 合并和页脚入口规则见 [references/astro-project.md](references/astro-project.md)。
 
 多页目录、系列/型号关系或既有站内链优化：按 [内链规则与验收](references/internal-linking.md) 补齐正文入口、可见面包屑、相关推荐和配套设备链接；构建后运行 `scripts/audit-internal-links.py` 检查断链、锚点和点击深度。
 
@@ -183,7 +183,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 | `references/design-directions.md` | 多方案设计：方向从主题怎么长出来、三轴不重叠、AI 默认味清单、截图自审与出图 |
 | `references/design-md.md` | 可选项：用 styles.refero.design 的 DESIGN.md 定风格，结构解读、映射进 tokens.css、Do/Don't 转自检项 |
 | `references/screenshot-to-code.md` | 可选项：客户发来喜欢的网站截图，怎么要图、提取什么、两条执行路径（含 abi/screenshot-to-code）、边界与并排自审 |
-| `references/astro-project.md` | Astro 工程：目录、组件分层、样式令牌、多页扩展与依赖规则、SEO/可访问性清单 |
+| `references/astro-project.md` | Astro 工程：目录、组件分层、样式令牌、多页扩展、工厂客户定位、导航合并、URL 迁移和页脚入口、SEO/可访问性清单 |
 | `references/third-party-motion.md` | 想嵌 React Bits / Vengeance UI / Animata 这类动效库时：三条接入路径、依赖代价、四条红线、决策表 |
 | `references/performance.md` | 性能预算与实测：`examples/_tools/perf.mjs` 怎么跑、动效与 React island 的真实开销对照、交付前必报的三个数字 |
 | `examples/_tools/optimize-images.mjs` | 把客户给的原图按宽度压成 WebP（首屏图可选出 AVIF），配 jobs.json 使用 |
