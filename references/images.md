@@ -90,7 +90,7 @@ node examples/_tools/optimize-images.mjs _downloads public/images jobs.json
 
 可以使用本地去背工具，或使用 BRIA 图片去背 API。BRIA RMBG 3.0 对细节和边缘的处理较好，接口为 `POST https://engine.prod.bria-api.com/v2/image/edit/remove_background`，提交原图 URL 或不带 data URL 前缀的 Base64、`model: "RMBG3"`，并通过 `api_token` 请求头认证。RMBG 3.0 不接受 `prompt`。默认使用异步请求，按返回的 `status_url` 轮询，完成后立即下载 `result.image_url`；结果链接是临时地址。批处理前核对当期价格和额度，API 密钥只从本机环境变量或密钥管理器读取，绝不放在聊天、源码、任务 JSON、截图或 Git 历史中。操作细节以 [BRIA 去背 API 文档](https://docs.bria.ai/image-editing/editing/background-remove) 和 [异步任务文档](https://docs.bria.ai/getting-started/async-requests) 为准。
 
-检查透明 PNG 或 WebP 的边缘，再把图片放到实际页面底色上看是否残留白边、灰边、光晕或误删细节。通过后按该站图片系统需要等比适配画布；产品目录使用方图时可居中置于 1000×1000 透明画布，不拉伸、不补绘。保存透明 WebP，上传到对应 CMS 图片字段并只替换目标记录。Astro 静态站需要重新构建和部署后，线上页面才会显示更新。保留原图和已处理文件，逐页抽查线上产品卡片与详情图。
+检查透明 PNG 或 WebP 的边缘，再把图片放到实际页面底色上看是否残留白边、灰边、光晕或误删细节。确认 Alpha 保留了背景透明后，默认让产品图以正常透明合成显示；不要为消除白底而给所有产品图套 `mix-blend-mode: multiply`，深色或品牌色底会把产品压暗成剪影。混合模式只可作为单图例外，并须在实际背景及不同视口检查颜色、细节和边缘。通过后按该站图片系统需要等比适配画布；产品目录使用方图时可居中置于 1000×1000 透明画布，不拉伸、不补绘。保存透明 WebP，上传到对应 CMS 图片字段并只替换目标记录。Astro 静态站需要重新构建和部署后，线上页面才会显示更新。保留原图和已处理文件，逐页抽查线上产品卡片与详情图。
 
 三条要点：
 
