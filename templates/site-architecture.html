@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网站架构审阅稿 · {{BRAND}}</title>
+<style>
+:root{color-scheme:light;--ink:#26242a;--muted:#696873;--line:#e5e2e7;--paper:#fff;--wash:#f5f3f6;--accent:#633553;--ok:#eaf4ed}*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--accent)}.shell{max-width:1100px;margin:auto;padding:48px 28px 80px}.topline{display:flex;justify-content:space-between;gap:20px;align-items:center;color:var(--muted);font-size:14px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--paper)}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.04em;line-height:1.05;margin:44px 0 12px}h2{font-size:25px;letter-spacing:-.02em;margin:44px 0 16px}.intro{max-width:720px;color:var(--muted);font-size:18px}.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:28px 0}.fact,.page,.confirm{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}.fact b,.label{display:block;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.fact span{display:block;margin-top:5px;font-weight:620}.tree{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.tree a{display:inline-block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px}.page-list{display:grid;gap:14px}.page header{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:start;gap:12px}.num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--wash);font-weight:700}.page h3{font-size:20px;margin:2px 0 1px}.url{font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--accent);overflow-wrap:anywhere}.status{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}.page dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 24px;margin:20px 0 0 54px}.page dl div{min-width:0}.page dd{margin:4px 0 0;color:#3c3941}.page .wide{grid-column:1/-1}.page ul{margin:5px 0 0;padding-left:20px}.confirm{margin-top:30px;background:var(--ok)}.confirm h2{margin:0 0 8px}.confirm p{margin:0;color:#415348}.foot{margin-top:24px;color:var(--muted);font-size:13px}@media(max-width:700px){.shell{padding:26px 16px 56px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.page dl{grid-template-columns:1fr;margin-left:0}.page .wide{grid-column:auto}.page header{grid-template-columns:34px minmax(0,1fr)}.page header .status{grid-column:2;justify-self:start}.topline{align-items:flex-start;flex-direction:column}}@media print{body{background:#fff}.shell{max-width:none;padding:0}.page,.fact,.confirm{break-inside:avoid}.tree a{color:var(--ink)}.page{box-shadow:none}}
+</style>
+</head>
+<body><main class="shell">
+<div class="topline"><span>{{BRAND}} · 网站架构确认</span><span class="pill">市场：{{MARKET}} · 语言：{{LANGUAGE}} · 版本：{{VERSION_DATE}}</span></div>
+<h1>网站页面计划</h1><p class="intro">这份审阅稿列出拟建页面、目标读者、内容顺序和页面间入口。请逐页核对页面范围与结构，并在实施前确认。</p>
+<section class="facts" aria-label="Project summary"><div class="fact"><b>业务</b><span>{{BUSINESS_SUMMARY}}</span></div><div class="fact"><b>主要受众</b><span>{{PRIMARY_AUDIENCE}}</span></div><div class="fact"><b>主要转化</b><span>{{PRIMARY_CONVERSION}}</span></div><div class="fact"><b>页面数</b><span>{{PAGE_COUNT}} 页</span></div></section>
+<h2>站点层级与入口</h2><nav class="tree" aria-label="Page hierarchy">{{PAGE_LINKS}}</nav>
+<h2>逐页内容规划</h2><section class="page-list">
+<!-- Duplicate one article for every proposed page. Keep URLs and module anchors stable for review. -->
+<article class="page" id="{{PAGE_ID}}"><header><span class="num">{{PAGE_NUMBER}}</span><div><h3>{{PAGE_NAME}}</h3><a class="url" href="{{PAGE_URL}}">{{PAGE_URL}}</a></div><span class="status">拟建 · 待确认</span></header><dl>
+<div><dt class="label">业务目标</dt><dd>{{BUSINESS_GOAL}}</dd></div><div><dt class="label">目标读者</dt><dd>{{AUDIENCE}}</dd></div>
+<div class="wide"><dt class="label">模块顺序</dt><dd><ol>{{ORDERED_MODULES}}</ol></dd></div>
+<div><dt class="label">主要 CTA</dt><dd>{{PRIMARY_CTA}}</dd></div><div><dt class="label">SEO 角色 / 主题</dt><dd>{{SEO_ROLE_AND_TOPIC}}</dd></div>
+<div class="wide"><dt class="label">事实与素材依赖</dt><dd>{{FACTS_AND_ASSETS}}</dd></div><div class="wide"><dt class="label">页面入口与内部链接</dt><dd>{{ENTRY_POINTS_AND_LINKS}}</dd></div>
+</dl></article>
+</section>
+<section class="confirm"><h2>请确认</h2><p>页面范围：{{PAGES_TO_BUILD}}。不建：{{PAGES_NOT_TO_BUILD}}。待定：{{OPEN_ITEMS}}。请回复需要增删或调整的页面和模块；确认前暂不开始页面实现。</p></section>
+<p class="foot">生成日期：{{GENERATED_DATE}} · 架构来源：{{ARCHITECTURE_SOURCE}} · 变更页面需要再次确认。</p>
+</main></body></html>
