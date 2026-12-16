@@ -56,8 +56,8 @@ npm run build      # 产物在 dist/
 
 1. **起手**——只问五件事：公司/品牌、目标国家和语言、行业、主要产品、联系方式。
 2. **抓事实**——把参考页或产品册整理成事实清单，标出不能用、不能编的数据。
-3. **定结构 + 定方向【停下给用户确认】**——先写计划再写一行代码。
-4. **落 Astro**——复制 `starter/`，改 `config.ts` 与 `content.ts`。
+3. **先做网站架构 HTML + 定方向【等待用户确认】**——逐页列名称、URL、目标、模块、CTA、事实/素材依赖和 SEO 角色；产出 `docs/site-architecture.html`。确认前不开始页面实现。
+4. **按确认清单逐页落 Astro**——复制 `starter/`，改 `config.ts` 与 `content.ts`，页面增删或结构大改需回到架构稿确认。
 5. **自审与校验**——`npm run build` + 截图自审 + SEO 检查清单。
 6. **发布**——Cloudflare Pages 上线，接表单（D1 落库 / Turnstile / Resend 通知）。
 
@@ -85,6 +85,7 @@ python scripts/audit-internal-links.py starter/dist --site https://example.com -
 | `references/astro-project.md` | Astro 工程：目录、组件规矩、多页扩展与依赖规则、SEO/可访问性清单 |
 | `references/deploy-cloudflare.md` | 部署：命令、密钥三类、D1/Turnstile/Resend、noindex 锁、域名、线上验证 |
 | `references/content-and-keywords.md` | 持续出内容：关键词导入、写作前分析、信息增益、内链结构 |
+| `templates/site-architecture.html` | 建站前逐页确认页面目标、模块、CTA、素材、SEO 角色与内部链接的 HTML 模板 |
 | `templates/` | 用户采集模板、站点 manifest、AI 友好 / WebMCP 模板 |
 | `examples/` | 三套跑通的落地页样例（同一产品、三种设计语言）+ 截图自审 / 联系表 / 生图脚本 |
 
@@ -93,6 +94,7 @@ python scripts/audit-internal-links.py starter/dist --site https://example.com -
 - **草稿阶段**一律用 [placehold.co](https://placehold.co/) 占位，尺寸与版面比例对齐（首屏 1600×1200、产品卡 800×600、场景卡 600×400、og 1200×630），底色/字色取设计令牌。
 - **客户确认后**换真实图片：实拍进 `public/images/`，没有实拍就用生图脚本 `examples/_tools/gen_images.py`（OpenAI 兼容接口，读 jobs JSON，出图即压缩）。
 - **可选产品图去背**：当实拍图背景残留影响页面时，先处理单张并检查实际页面底色上的边缘，确认后再更新 CMS 图片和重建静态站；细节见 [references/images.md](references/images.md)。
+- **尺寸按展示需求输出**：先核对各断点的 CSS 显示尺寸，再按显示宽度 × 目标 DPR 选择图片像素；使用 `srcset`/`sizes` 或 CMS/CDN 尺寸变换，避免大图被下载到小缩略图或卡片中。为图片预留宽高，区分首屏关键图和延迟加载图片；细节见 [references/images.md](references/images.md)。
 - 占位图是外链，**上线前必须全部换掉**。
 
 细节见 [references/images.md](references/images.md)。

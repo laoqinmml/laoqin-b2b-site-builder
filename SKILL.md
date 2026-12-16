@@ -35,7 +35,7 @@ metadata:
 ## 全程守的八条
 
 1. **只问缺的那几件。** 按阶段问（见 [templates/user-intake.md](templates/user-intake.md)），能默认就默认，并告诉用户用了什么默认。
-2. **先报计划再写代码。** 说清做几版、几页、分几步、停在哪，用户同意再动手。
+2. **先列页面、做架构 HTML，再写代码。** 逐页列出 URL、目标、受众、页面模块、主 CTA、事实/素材依赖和 SEO 角色；生成可在浏览器审阅的 `docs/site-architecture.html`，交用户确认与调整。收到确认前不开始页面实现。单页也要列清区块顺序和页面目标；已有用户确认的架构可直接沿用并记录版本。
 3. **一次只做一版。** 用户要三个设计方向，也一版一版来，做完一版再开下一版。
 4. **事实只用用户给过的来源。** 参考页没写地址、电话、邮箱、客户名、销量、获奖，就一律不出现；缺了要显式说「这块我没编」。
 5. **截图看联系表，不逐张读原图。** 一张 1440×900 截图就是上千 token，用 `examples/_tools/sheet.py` 拼成一张再看。
@@ -55,15 +55,19 @@ metadata:
 
 把用户给的资料（参考页 URL、产品册、报价、工厂信息）整理成一份事实清单：卖点、参数、产能、认证编号、流程步数、交期、服务过的客户类型、CTA。同时记下**不能用的数据**（自相矛盾、明显过期、无法核实的销量或客户名）。
 
-### 2. 定结构 + 定方向【停：给用户确认再写代码】
+### 2. 网站架构与设计方向【停：用户确认后才能开始实现】
 
 **这一步最值钱，先写计划，再写一行代码。**
 
-先定结构：这页要干什么、读者是谁（采购、工程师、还是经销商）、按什么顺序讲。B2B 落地页的区块顺序、每块写什么、CTA 和表单怎么放，见 [references/landing-page-structure.md](references/landing-page-structure.md)。
+先决定网站需要哪些页面，再决定每页怎么组织。结合用户目标、市场、业务信息和 SEO 架构，明确哪些页面要建、暂不建或待确认；不要默认所有网站都只有首页，也不要为了凑页面而创建薄内容页。多页站先规划页面层级、导航、页间入口和关键内链。B2B 落地页的区块顺序、每块写什么、CTA 和表单怎么放，见 [references/landing-page-structure.md](references/landing-page-structure.md)。
+
+为每个拟建页面列出：页面名称与 URL、业务目标、目标读者、核心内容/模块顺序、主 CTA、所需事实与素材、SEO 主题/页面角色，以及与其他页面的入口关系。把完整清单和站点层级写入 `docs/site-architecture.html`，使用 [架构审阅 HTML 模板](templates/site-architecture.html) 生成可直接打开的审阅稿。HTML 应便于用户逐页检查、评论和提出增删改；不要只发一段口头规划或一张只有方框的站点地图。
+
+把架构 HTML 和需要确认的问题交给用户，明确暂停页面实现，等待用户确认或调整。用户确认后，将确认结果作为实施清单；若页面范围或信息架构发生变化，先更新审阅稿并再次确认受影响部分。单页项目也执行此门槛，但清单可按首页区块而非独立 URL 展开。用户明确表示此前已确认某个版本时，读取并沿用该版本，不重复索要确认。
 
 再定方向：给 2–3 个**一眼能看出不是一个模子**的设计方向，每个一句话说清（调色板、字体气质、版式机制、一句话记忆点）。方法、要避开的「一眼假 AI」味，见 [references/design-directions.md](references/design-directions.md)。
 
-给用户看过方向再往下写。用户说「你定」就选一个最稳的并说明理由。
+设计方向与架构可以在同一轮审阅中一起提交。用户确认网站架构和设计方向（或明确授权你代选方向）后，才进入第 3 步。用户只说“你定”或让你自主设计，不等于确认页面清单；仍需先让用户看过并确认架构。
 
 **可选：让客户直接给风格。** 比看三版比稿更快的一条路，两种输入都支持：
 
@@ -72,7 +76,9 @@ metadata:
 
 走这两条时跳过「给方向」，但**结构仍要按第 2 步自己定**，强调色优先换回客户品牌色，截图里的第三方 Logo / 图片 / 文案一律不搬。
 
-### 3. 落 Astro
+### 3. 按已确认清单逐页实现 Astro
+
+严格按已确认的页面清单和顺序实施；每页完成后对照审阅稿检查内容、CTA、事实素材与页面入口，再继续下一页。新增页面、删页、改 URL 或大幅改变信息架构时，先更新 `docs/site-architecture.html` 并让用户确认受影响的变更。
 
 ```bash
 cp -r <skill>/starter ./my-landing-page       # Windows 用 Copy-Item -Recurse
@@ -88,7 +94,7 @@ npx wrangler pages dev dist --persist-to .wrangler/state --port 5215 # 测表单
 
 规矩：页面里不写内联样式，不发明新组件形态（先查 `src/components/`，缺什么补进去再复用）；品牌名、电话、邮箱、域名只在 `src/config.ts` 定义一处。
 
-草稿阶段的图片默认已经写成 `placehold.co` 外链（首屏 1600×1200、产品卡 800×600）。按尺寸表改文字和比例即可，不要留空、也不要随手塞一张大图。客户确认后按 [references/images.md](references/images.md) 换成 `public/images/` 下的实拍图或生图产出，再重新构建部署。
+草稿阶段的图片默认已经写成 `placehold.co` 外链（首屏 1600×1200、产品卡 800×600）。按尺寸表改文字和比例即可，不要留空、也不要随手塞一张大图。客户确认后按 [references/images.md](references/images.md) 换成 `public/images/` 下的实拍图或生图产出，再重新构建部署。图片上线前必须按其实际显示宽度和设备像素比规划资源像素；禁止把原图不加判断直接作为全尺寸资源，也禁止用超大 CMS 图填小缩略图。
 
 ### 4. 自审与校验【每版做完跑一次】
 
@@ -142,6 +148,8 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 - 动效守规：`prefers-reduced-motion: reduce` 下内容立即可见（截图自审默认就是这个状态）；位移只出现在 hover；时长在 160/320/620ms 三档内
 - 跑一次 `node examples/_tools/perf.mjs ./dist`，把**传输总量 / 首屏 JS / LCP** 三个数字写进交付说明（见 [references/performance.md](references/performance.md)）
 - 图片：草稿用 `placehold.co` 占位（尺寸与版面比例一致）；上线前确认已全部换成真图，没换的在交付说明里写明
+- 架构：`docs/site-architecture.html` 与用户确认的页面清单一致；实施过程中发生的页面/URL/结构变更已重新确认
+- 图片性能：抽查首屏、列表卡片、缩略图和详情图的 CSS 显示尺寸、请求像素、实际文件体积与格式；确认响应图不明显大于显示宽度 × 目标 DPR，使用 `srcset`/`sizes` 或 CMS 尺寸变换提供合适资源；图片都有稳定宽高或 `aspect-ratio`，首屏 LCP 图不 lazy，非首屏图 lazy
 - 用了 DESIGN.md 或参考截图时：硬规矩逐条对过（圆角、强调色出现次数、大小写、字距、阴影），并和参考图并排比一次
 - 表单：正常提交 / 蜜罐命中 / 伪造 token 被拒 / 重复提交被忽略（配了哪几项就测哪几项）
 - 双邮件默认必做：内部通知和客户确认分别核对投递及实际收件；发件域名验证与业务邮箱接收分别检查，不能仅看接口 200。缺项标记待办，用户明确取消才豁免
@@ -193,6 +201,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 | `references/images.md` | 图片阶段与尺寸、真实图片优化、生图 API，以及可选的产品图去背流程 |
 | `templates/user-intake.md` | 分阶段问用户的采集模板（不要整张丢给用户） |
 | `templates/site-manifest.template.json` | 站点清单：业务信息、功能依赖、URL 规则、SEO 规则、部署参数 |
+| `templates/site-architecture.html` | 建站前逐页审阅稿模板：架构、目标受众、模块顺序、CTA、素材依赖、SEO 角色与内部链接 |
 | `templates/ai-accessibility-webmcp.md` | `llms.txt` / `webmcp.json` / 表单注释模板与检查项 |
 | `examples/` | 三套跑通的落地页样例（同一产品、三种设计语言）+ 截图自审 / 联系表 / 生图脚本 |
 
