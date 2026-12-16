@@ -151,7 +151,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 - 跑一次 `node examples/_tools/perf.mjs ./dist`，把**传输总量 / 首屏 JS / LCP** 三个数字写进交付说明（见 [references/performance.md](references/performance.md)）
 - 图片：草稿用 `placehold.co` 占位（尺寸与版面比例一致）；上线前确认已全部换成真图，没换的在交付说明里写明
 - 架构：`docs/site-architecture.html` 与用户确认的页面清单一致；实施过程中发生的页面/URL/结构变更已重新确认
-- 图片性能：抽查首屏、列表卡片、缩略图和详情图的 CSS 显示尺寸、请求像素、实际文件体积与格式；确认响应图不明显大于显示宽度 × 目标 DPR，使用 `srcset`/`sizes` 或 CMS 尺寸变换提供合适资源；图片都有稳定宽高或 `aspect-ratio`，首屏 LCP 图不 lazy，非首屏图 lazy
+- 图片性能：抽查首屏、列表卡片、缩略图和详情图的 CSS 显示尺寸、请求像素、实际文件体积与格式；确认响应图不明显大于显示宽度 × 目标 DPR，使用 `srcset`/`sizes` 或 CMS 尺寸变换提供合适资源；每个输出的 `<img>` 都有正数 `width` 和 `height`（包括 SVG 与 Sanity 正文图），构建后扫描完整 `dist/` 验证；首屏 LCP 图不 lazy，非首屏图 lazy。透明产品图须在页面真实底色上检查线上 `currentSrc`，确认没有白色/灰色矩形底或边缘光晕，不能只看白底素材预览或 Alpha 通道
 - 用了 DESIGN.md 或参考截图时：硬规矩逐条对过（圆角、强调色出现次数、大小写、字距、阴影），并和参考图并排比一次
 - 表单：正常提交 / 蜜罐命中 / 伪造 token 被拒 / 重复提交被忽略（配了哪几项就测哪几项）
 - 双邮件默认必做：内部通知和客户确认分别核对投递及实际收件；发件域名验证与业务邮箱接收分别检查，不能仅看接口 200。缺项标记待办，用户明确取消才豁免

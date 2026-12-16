@@ -28,7 +28,11 @@
 
 上线资源还要按真实显示尺寸核算，不能只按占位图尺寸或原图尺寸决定：先从桌面和手机的 CSS 布局确认图片的最大显示宽度，再乘目标设备像素比（通常覆盖 2x；密集小图可按 2–3x），选择最接近的输出宽度。若同一图在不同视口的显示宽度差异明显，使用 `srcset` + `sizes` 或图片 CDN 的宽度变换提供多个候选；Sanity 等 CMS 图在查询/渲染时按卡片、缩略图、详情主图等位置分别请求适配宽度。缩略图不要下载 640–1000px 原图，卡片也不要复用整张原图尺寸。保留正确的宽高比、`width`/`height` 或 CSS `aspect-ratio`，让浏览器在下载前预留空间。
 
-验证时用开发者工具确认 `currentSrc` 实际选中的 CDN 宽度、响应体积和 CSS 显示宽度，并检查 `srcset` 中每个本地资源都存在；优先处理首屏 LCP 图和重复出现的大图。使用 AVIF/WebP 与合理压缩质量。产品透明图在转码时保留 Alpha，并合成检查网站实际底色上的白边、灰边和边缘锯齿。首屏关键图使用 `fetchpriority="high"`（仅用于真正的 LCP 图）、`loading="eager"`、`decoding="async"`；首屏以下图片用 `loading="lazy"`。优化后重新运行构建、截图自审和 `node examples/_tools/perf.mjs ./dist`；报告体积与首屏指标，并确认所有变体都加载成功。
+验证时用开发者工具确认 `currentSrc` 实际选中的 CDN 宽度、响应体积和 CSS 显示宽度，并检查 `srcset` 中每个本地资源都存在；优先处理首屏 LCP 图和重复出现的大图。使用 AVIF/WebP 与合理压缩质量。产品透明图在转码时保留 Alpha，并合成检查网站实际底色上的白边、灰边和边缘锯齿。**不能只检查源文件的 Alpha 通道或看白底预览**：还要把最终线上 `currentSrc` 合成到页面实际卡片/区块颜色上，检查 CSS 背景、CDN 转码和响应式候选是否让白底重新出现；部署后用真实视口截图复核。如果白色哑光背景仍可见，优先修复透明素材；CSS 混合模式仅在产品颜色与对比度经实图确认后使用。首屏关键图使用 `fetchpriority="high"`（仅用于真正的 LCP 图）、`loading="eager"`、`decoding="async"`；首屏以下图片用 `loading="lazy"`。优化后重新运行构建、截图自审和 `node examples/_tools/perf.mjs ./dist`；报告体积与首屏指标，并确认所有变体都加载成功。
+
+### 图片尺寸与 CLS 实战检查
+
+每个输出到 HTML 的 `<img>` 都应有正数 `width` 和 `height` 属性，即使 CSS 用 `width:100%; height:auto` 做响应式缩放；只写 CSS `aspect-ratio` 不能让 Lighthouse 对 `<img>` 元素尺寸诊断消失。SVG `<img>` 也要写入与 `viewBox` 比例一致的尺寸。Astro Portable Text / Sanity 正文图片要在 GROQ 查询中取回 `asset->metadata.dimensions`，并把真实宽高传到组件，不能只给通用猜测尺寸。构建后扫描整个 `dist/**/*.html`，确认所有 `<img>` 均有 `width`、`height` 且大于 0；再抽查首页、文章页和产品页截图并线上复测 CLS。
 
 | 位置 | 建议尺寸 | 比例 |
 | --- | --- | --- |
