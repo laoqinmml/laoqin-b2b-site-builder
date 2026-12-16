@@ -19,6 +19,8 @@
 
 任何行业通用：制造 / 代工、机械设备、材料、专业服务、产品发布、活动报名。
 
+博客长文提供 [单页布局规范](references/blog-single-layout.md) 与 [可复用 Astro 模板](templates/blog-single/BlogArticleLayout.astro)：800px 正文、标题与正文间距、右侧浮动作者/创始人联系卡、文末询盘按钮、CMS 接线及响应式验收。
+
 ## 安装
 
 ```bash

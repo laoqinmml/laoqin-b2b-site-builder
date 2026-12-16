@@ -1,0 +1,57 @@
+---
+import './blog-single.css';
+
+interface Props {
+  title: string;
+  excerpt?: string;
+  publishedAt?: string;
+  locale?: string;
+  breadcrumbs?: {label: string; href: string}[];
+  author?: {
+    name: string;
+    role: string;
+    bio: string;
+    avatarUrl?: string;
+    isFounder?: boolean;
+  };
+  contactHref: string;
+  contactLabel?: string;
+  bottomCta: {label: string; href: string};
+}
+
+const {
+  title, excerpt, publishedAt, locale = 'en-US', breadcrumbs = [], author,
+  contactHref, contactLabel = 'Contact our team', bottomCta,
+} = Astro.props;
+const date = publishedAt ? new Date(publishedAt) : undefined;
+const validDate = date && !Number.isNaN(date.getTime());
+---
+<main id="main" class:list={['blog-article-page', {'has-author': Boolean(author)}]}>
+  <nav class="blog-breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {breadcrumbs.map((crumb) => <li><a href={crumb.href}>{crumb.label}</a></li>)}
+      <li aria-current="page">{title}</li>
+    </ol>
+  </nav>
+  <article class="blog-content-column" aria-labelledby="blog-title">
+    <header class="blog-article-header">
+      <slot name="category" />
+      <h1 id="blog-title">{title}</h1>
+      {excerpt && <p class="blog-page-lead">{excerpt}</p>}
+      {validDate && <p class="blog-article-date"><time datetime={publishedAt}>{date.toLocaleDateString(locale, {year: 'numeric', month: 'long', day: 'numeric'})}</time></p>}
+      <slot name="cover" />
+    </header>
+    <div class="blog-article-body"><slot /></div>
+    <a class="blog-enquiry-button" href={bottomCta.href}>{bottomCta.label} <span aria-hidden="true">↗</span></a>
+  </article>
+  {author && <aside class="blog-author-sidebar" aria-labelledby="blog-author-name">
+    <div class="blog-author-card">
+      {author.avatarUrl && <img class="blog-author-avatar" src={author.avatarUrl} alt={author.name} width="88" height="88" decoding="async" />}
+      <p class="blog-author-label">{author.isFounder ? 'Meet the founder' : 'About the author'}</p>
+      <h2 id="blog-author-name">{author.name}</h2>
+      <p class="blog-author-role">{author.role}</p>
+      <p class="blog-author-bio">{author.bio}</p>
+      <a class="blog-author-cta" href={contactHref}>{contactLabel} <span aria-hidden="true">↗</span></a>
+    </div>
+  </aside>}
+</main>
