@@ -95,6 +95,15 @@ const whatsappUrl = contact.whatsapp
       </div>
 
       {
+        config.form.requireConsent && (
+          <label class="field field--check">
+            <input name="consent" type="checkbox" value="yes" required />
+            <span>{config.form.privacyNote}</span>
+          </label>
+        )
+      }
+
+      {
         useTurnstile && (
           <>
             <div class="cf-turnstile" data-sitekey={turnstileSiteKey} />
@@ -109,7 +118,7 @@ const whatsappUrl = contact.whatsapp
       }
 
       <button class="btn" type="submit">{t.submit}</button>
-      <p class="form__note">{config.form.privacyNote}</p>
+      {!config.form.requireConsent && <p class="form__note">{config.form.privacyNote}</p>}
       <p id="form-status" class="form__status" role="status" aria-live="polite"></p>
     </form>
   </div>

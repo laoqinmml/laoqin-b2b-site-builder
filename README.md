@@ -6,6 +6,8 @@
 
 这是一个给 AI agent（Codex / Claude Code 等）用的技能包：**用户只回答几个问题，结构、文案骨架、设计、SEO、表单和部署都由 agent 完成。**
 
+**框架门禁：建站第一步必须确认 Astro。** 开始写页面前必须确认 `package.json` 有 `astro` 依赖、存在 `astro.config.*`，并且 `npm exec astro -- --version` 能返回版本。未通过时先初始化或迁移到 Astro，不切换到其他框架。
+
 ## 能做什么
 
 四条路径，按客户要什么选：
@@ -78,6 +80,7 @@ python scripts/audit-internal-links.py starter/dist --site https://example.com -
 | 路径 | 说明 |
 | --- | --- |
 | `SKILL.md` | 技能入口：默认交付物、八条规矩、主线六步、常见坑、交付检查 |
+| `references/production-baseline.md` | 询盘状态、设计决策、SEO 治理、安全和上线运维基线 |
 | `starter/` | **可直接复制的 Astro 落地页起始工程**：单页 13 区块 + 询盘 Pages Function + D1 schema + `robots.txt`/`llms.txt`/`webmcp.json` + noindex 三层锁 + wrangler 配置 |
 | `references/landing-page-structure.md` | B2B 落地页怎么组织：按类型选结构、区块顺序、CTA 与表单策略、失败模式 |
 | `references/design-directions.md` | 多方案设计：方向从主题怎么长出来、三轴不重叠、AI 默认味、截图自审与出图 |

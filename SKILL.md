@@ -14,6 +14,24 @@ metadata:
 
 适用对象：工厂、代工、机械设备、零部件、材料、专业服务等 B2B 企业主。他们不懂 Astro、不懂 SEO、不想填长表——结构、文案骨架、设计、SEO、部署都由你完成。
 
+## 框架门禁：建站第一步必须确认 Astro
+
+这是不可跳过的第一步。开始抓资料、写架构或写页面代码之前，先在项目根目录检查：
+
+```bash
+node -e "const p=require('./package.json'); console.log(p.dependencies?.astro || p.devDependencies?.astro || 'MISSING_ASTRO')"
+npm exec astro -- --version
+```
+
+必须同时满足以下条件：
+
+- `package.json` 直接声明 `astro` 依赖
+- 存在 `astro.config.mjs`、`astro.config.js` 或 `astro.config.ts`
+- `npm exec astro -- --version` 能返回版本
+- 站点输出默认保持 Astro static，除非用户明确批准其他 Astro 输出模式
+
+缺少任一条件时，停止页面实现，不切换到 Next.js、React SPA 或其他框架。先用本 Skill 的 `starter/` 初始化 Astro，或把现有项目迁移到 Astro，再继续网站架构。交付回执必须写明 Astro 版本、配置文件路径和 `npm run build` 证据。
+
 ## 默认交付物（用户没特别说明就按这个做）
 
 | 项 | 默认 |
@@ -25,6 +43,7 @@ metadata:
 | 部署 | Cloudflare Pages |
 | 语言 | 按目标市场；面向欧美默认英文，中文站也可以 |
 | SEO 底线 | 唯一 title/description、一个 H1、canonical、sitemap、robots、404；预售期用 noindex 三层锁 |
+| 生产基线 | 询盘状态、双邮件独立状态、设计决策记录、SEO URL 映射、Preview/Production 证据和安全回执；按 [生产基线](references/production-baseline.md) 验收 |
 
 需要多页（产品页 / 博客 / 案例 / FAQ）时再扩展，URL、导航分组、工厂定位、FAQ 合并和页脚入口规则见 [references/astro-project.md](references/astro-project.md)。
 
@@ -44,6 +63,8 @@ metadata:
 6. **图片按阶段处理。** 草稿一律用 `placehold.co` 占位——尺寸按 [references/images.md](references/images.md) 的表格选，和版面比例对齐，不要随手写；客户确认后再换真实图片：有实拍就用实拍，没有就调生图 API（`examples/_tools/gen_images.py`）。实拍产品图仅在背景残留影响版面时，才按 [可选去背流程](references/images.md#可选流程产品图去背) 试处理和检查。
 7. **工具连续失败两次就停**，把报错原文给用户，不要原地重试第三遍。
 8. **不许声称做完了。** 交付要有真实 `npm run build` 输出、截图自审结果或线上验证结果兜底。
+9. **询盘写入、通知和用户成功提示是三个状态。** 任何一个失败都要单独记录，不能把 HTTP 200 当成邮件投递成功。
+10. **Preview 和 Production 分开验证。** Preview 默认 noindex，Production 只有在 DNS、表单、邮件、SEO 和安全证据齐全后才能声明上线。
 
 ## 主线六步
 
@@ -52,6 +73,8 @@ metadata:
 > 我们来做你的落地页。先告诉我五件事：公司/品牌名、目标国家和语言、行业、主要产品（或服务）、怎么联系你（邮箱 / WhatsApp）？其余的我给默认建议。
 
 拿到这些就能开工。缺品牌主色、缺 Logo、缺参考站都不阻塞，用文字 Logo 和行业默认配色先做，回头再换。
+
+拿到项目目录后，先执行“框架门禁”。即使用户说“做官网”或给了一个现成项目，也不能跳过 Astro 检查。未确认 Astro 前只做事实整理和架构计划，不写页面实现。
 
 ### 1. 抓事实【不停，直接做】
 
@@ -71,12 +94,21 @@ metadata:
 
 设计方向与架构可以在同一轮审阅中一起提交。用户确认网站架构和设计方向（或明确授权你代选方向）后，才进入第 3 步。用户只说“你定”或让你自主设计，不等于确认页面清单；仍需先让用户看过并确认架构。
 
+确认后建立一份设计决策记录，至少写明目标采购者、信息优先级、主 CTA、字体、颜色、版式机制、图片规则和明确不采用的做法。推荐用同一套 fixture 先校准首页、产品列表、产品详情和询盘页，再扩展其余页面。校准页必须是真实交互页面，不用静态截图代替。
+
 **可选：让客户直接给风格。** 比看三版比稿更快的一条路，两种输入都支持：
 
 - **DESIGN.md**——让客户去 [styles.refero.design](https://styles.refero.design/) 挑一个喜欢的网站风格，下载 `DESIGN.md` 发给你。变量块直接贴进 `tokens.css`，最省事。见 [references/design-md.md](references/design-md.md)。
 - **网站截图**——客户直接甩"我想要这种"的截图（或设计稿）。先提取结构 + 令牌，再落到 starter；需要时可以用 [abi/screenshot-to-code](https://github.com/abi/screenshot-to-code) 快速生成一份 HTML 参考稿帮你看结构，但那只是参考，不是交付物。见 [references/screenshot-to-code.md](references/screenshot-to-code.md)。
 
 走这两条时跳过「给方向」，但**结构仍要按第 2 步自己定**，强调色优先换回客户品牌色，截图里的第三方 Logo / 图片 / 文案一律不搬。
+
+**可选安装建议：提升 AI 的设计判断与视觉自审能力**
+
+按需向用户推荐以下工具，可单独安装或搭配使用。安装方法见各项目 README。未经用户同意不自动安装，未安装时照常建站并使用原有截图脚本自审。
+
+- [Taste Skill](https://github.com/Leonxlnx/taste-skill/tree/main) — 定设计方向时，结合品牌规范和采购者的阅读顺序，推敲字体层级、留白、配色与版式。优先遵循客户已确认的设计要求。
+- [Playwright CLI](https://github.com/microsoft/playwright-cli) — 第 4 步用浏览器打开本地预览，分别截取桌面和 390px 宽手机页面。让 AI 查看截图联系表，检查产品是否突出、标题换行是否自然、询价按钮是否容易找到。修正后用相同视口重新截图，对比前后效果。
 
 ### 3. 按已确认清单逐页实现 Astro
 
@@ -98,6 +130,8 @@ npx wrangler pages dev dist --persist-to .wrangler/state --port 5215 # 测表单
 
 草稿阶段的图片默认已经写成 `placehold.co` 外链（首屏 1600×1200、产品卡 800×600）。按尺寸表改文字和比例即可，不要留空、也不要随手塞一张大图。客户确认后按 [references/images.md](references/images.md) 换成 `public/images/` 下的实拍图或生图产出，再重新构建部署。图片上线前必须按其实际显示宽度和设备像素比规划资源像素；禁止把原图不加判断直接作为全尺寸资源，也禁止用超大 CMS 图填小缩略图。
 
+需要 CMS 或多来源内容时，先列页面—内容矩阵，再实现字段。矩阵至少标出页面 owner、可编辑内容、结构化数据、SEO 字段和回退内容。结构由代码控制，运营内容由 CMS 或内容文件控制，不能从 DOM 反推内容模型。
+
 ### 4. 自审与校验【每版做完跑一次】
 
 ```bash
@@ -106,6 +140,8 @@ npm run check      # astro check：类型与常见错误
 ```
 
 再做静态自审（截图 + console 报错 + 4xx + 横向溢出），脚本用法见 [examples/README.md](examples/README.md)。交付前逐条过 [references/astro-project.md](references/astro-project.md) 的检查清单：唯一 title、唯一 description、一个 H1、canonical、图片 alt、每页有入口，`robots.txt` / `sitemap.xml` / `404` / `llms.txt` / `webmcp.json` 都在 `dist/` 里。手机 390 宽不能有横向滚动。
+
+再按 [生产基线](references/production-baseline.md) 留证。至少核对正常提交、重复提交、蜜罐、伪造 Turnstile、D1 留存、内部通知、客户确认、SEO noindex、敏感日志、附件限制和 Preview/Production 差异。没有执行的检查写成未验证。
 
 ### 5. 发布到 Cloudflare Pages
 
@@ -120,9 +156,13 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 
 新建 DMARC 记录默认不配置 `rua` / `ruf` 报告接收地址，只有用户明确要求才启用报告邮件；已有记录的保留与关闭规则见上述部署参考。
 
+发布前保存构建版本、D1 迁移记录、域名和 DNS 回读证据。需要后台查询或重试时，必须使用受鉴权的入口，不能把 D1 或邮件服务密钥放进前端。没有自动重试任务时，交付说明要明确人工重试步骤和当前邮件状态。
+
 ### 6. 上线后
 
 确认线上 URL 能打开、手机能看、表单能收到；接 Google Search Console 并提交 sitemap；预售期保持 noindex 三层锁，客户确认后再解锁。需要持续出内容时走 [references/content-and-keywords.md](references/content-and-keywords.md)。
+
+上线后至少复核首页、核心产品页、询盘接口、robots、sitemap、HTTPS、双邮件实际收件和 Cloudflare 状态。异常时优先保留已落库询盘，再恢复通知链路。
 
 ## 可选分支
 
@@ -142,6 +182,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 ## 交付前检查
 
 - `npm run build` 真跑过，产物在 `dist/`
+- 框架门禁已通过：`package.json` 含 Astro、配置文件存在、`npm exec astro -- --version` 有输出
 - 每页唯一 title/description、恰好一个 H1、canonical 正确
 - 全站文字字号不小于 14px；导航、页脚、产品卡片和图库链接具有 hover 与键盘焦点反馈
 - `dist/` 里有 `robots.txt`、`sitemap.xml`、`404`、`llms.txt`、`webmcp.json`
@@ -155,6 +196,9 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 - 用了 DESIGN.md 或参考截图时：硬规矩逐条对过（圆角、强调色出现次数、大小写、字距、阴影），并和参考图并排比一次
 - 表单：正常提交 / 蜜罐命中 / 伪造 token 被拒 / 重复提交被忽略（配了哪几项就测哪几项）
 - 双邮件默认必做：内部通知和客户确认分别核对投递及实际收件；发件域名验证与业务邮箱接收分别检查，不能仅看接口 200。缺项标记待办，用户明确取消才豁免
+- 询盘：`lead_status`、同意时间、归因字段、双邮件状态和错误信息可追踪；没有后台鉴权时不提供公开查询入口
+- 安全：secret、表单正文和附件内容不进入公开日志；字段长度、MIME、大小、HTML 转义和限流都有验证证据
+- 发布运维：记录构建版本、D1 迁移、DNS 回读、Preview/Production 差异、恢复点和未验证项
 - 页面事实来源、没放的内容及原因、没验证的部分，都写进交付说明
 
 ## 常见坑
@@ -198,6 +242,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 | `references/performance.md` | 性能预算与实测：`examples/_tools/perf.mjs` 怎么跑、动效与 React island 的真实开销对照、交付前必报的三个数字 |
 | `examples/_tools/optimize-images.mjs` | 把客户给的原图按宽度压成 WebP（首屏图可选出 AVIF），配 jobs.json 使用 |
 | `references/inquiry-email-defaults.md` | 默认必做的双邮件：配置、落库、独立状态、幂等重试、收发信验收 |
+| `references/production-baseline.md` | 询盘数据责任、设计决策记录、SEO 治理、安全和上线运维基线 |
 | `references/deploy-cloudflare.md` | Cloudflare Pages 全流程：部署命令、密钥分类、D1/Turnstile/Resend、noindex 锁、域名、线上验证 |
 | `references/content-and-keywords.md` | 持续出内容：关键词导入、写作前分析、信息增益、反批量垃圾内容 |
 | `references/images.md` | 图片阶段与尺寸、真实图片优化、生图 API，以及可选的产品图去背流程 |

@@ -1,5 +1,11 @@
 {
   "projectName": "example-site",
+  "framework": {
+    "name": "Astro",
+    "output": "static",
+    "verified": false,
+    "version": ""
+  },
   "audience": ["中国外贸老板", "SEO 新手", "独立站运营"],
   "siteInfo": {
     "companyName": "",
@@ -60,6 +66,17 @@
     "platform": "Cloudflare Pages",
     "localAuth": "npx wrangler login",
     "buildCommand": "npm run build",
-    "deployCommand": "npx wrangler pages deploy dist --project-name PROJECT_NAME"
+    "deployCommand": "npx wrangler pages deploy dist --project-name PROJECT_NAME",
+    "previewNoindex": true,
+    "productionEvidenceRequired": true
+  },
+  "inquiry": {
+    "persistBeforeEmail": true,
+    "idempotencyKey": "submission_key",
+    "requireConsent": true,
+    "internalNotification": true,
+    "customerConfirmation": true,
+    "separateChannelStatus": true,
+    "attributionFields": ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid"]
   }
 }

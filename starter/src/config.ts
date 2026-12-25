@@ -30,6 +30,8 @@ export interface SiteConfig {
     /** 提交成功后跳转的页面 */
     thanksPath: string;
     privacyNote: string;
+    /** 询盘是否必须明确同意隐私说明 */
+    requireConsent: boolean;
   };
   /** 功能开关：没有对应资源时保持 false，页面相关部分会自动隐藏 */
   features: {
@@ -68,6 +70,7 @@ export const config: SiteConfig = {
     thanksPath: "/thank-you/",
     privacyNote:
       "We use your details only to reply to this enquiry. No newsletters, no resale.",
+    requireConsent: true,
   },
 
   features: {

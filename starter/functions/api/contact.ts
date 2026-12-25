@@ -136,11 +136,31 @@ async function verifyTurnstile(
   return result.success === true;
 }
 
+type SentMail = { id: string };
+
+async function sendMail(env: Env, payload: Record<string, unknown>): Promise<SentMail> {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Resend ${response.status}: ${detail.slice(0, 300)}`);
+  }
+  const result = (await response.json().catch(() => ({}))) as { id?: string };
+  return { id: result.id || "unknown" };
+}
+
 async function sendNotification(
   env: Env,
   lead: Record<string, string>,
   attachment: { filename: string; content: string } | null,
-): Promise<void> {
+): Promise<SentMail> {
   const subject = `New enquiry from ${lead.name}${lead.company ? ` (${lead.company})` : ""}`;
   const rows: Array<[string, string]> = [
     ["Name", lead.name],
@@ -170,19 +190,17 @@ async function sendNotification(
     payload.attachments = [{ filename: attachment.filename, content: attachment.content }];
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  return sendMail(env, payload);
+}
 
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(`Resend ${response.status}: ${detail.slice(0, 300)}`);
-  }
+async function sendCustomerConfirmation(env: Env, lead: Record<string, string>): Promise<SentMail> {
+  return sendMail(env, {
+    from: env.FROM_EMAIL || "onboarding@resend.dev",
+    to: [lead.email],
+    reply_to: env.NOTIFY_EMAIL,
+    subject: "We received your enquiry",
+    html: `<p>Hi ${escapeHtml(lead.name)},</p><p>Thank you for contacting us. We received your enquiry and will reply using this email address.</p><p>Enquiry reference: ${escapeHtml(lead.submission_key)}</p>`,
+  });
 }
 
 export async function onRequestGet(): Promise<Response> {
@@ -220,6 +238,7 @@ export async function onRequestPost(context: Context): Promise<Response> {
     utm_campaign: (fields.utm_campaign || "").trim(),
     gclid: (fields.gclid || "").trim(),
     fbclid: (fields.fbclid || "").trim(),
+    consent: (fields.consent || "").trim(),
   };
 
   if (!lead.name || !lead.email || !lead.message) {
@@ -230,6 +249,9 @@ export async function onRequestPost(context: Context): Promise<Response> {
   }
   if (lead.message.length > 4000) {
     return json({ ok: false, error: "Message too long" }, 400);
+  }
+  if (!["yes", "true", "1"].includes(lead.consent)) {
+    return json({ ok: false, error: "Privacy consent is required" }, 400);
   }
 
   // 3. 附件校验
@@ -275,8 +297,9 @@ export async function onRequestPost(context: Context): Promise<Response> {
         `INSERT OR IGNORE INTO leads
            (submission_key, name, email, company, country, sport, message, page_url,
             utm_source, utm_medium, utm_campaign, gclid, fbclid,
-            attachment_name, attachment_size, mail_status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             attachment_name, attachment_size, consent_at, consent_text, user_agent,
+             mail_status, internal_mail_status, customer_mail_status)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
           lead.submission_key,
@@ -294,7 +317,12 @@ export async function onRequestPost(context: Context): Promise<Response> {
           lead.fbclid,
           file ? file.name : "",
           file ? file.size : 0,
+           new Date().toISOString(),
+           "The submitter agreed to the privacy notice.",
+           (request.headers.get("user-agent") || "").slice(0, 500),
           hasMail ? "pending" : "skipped",
+           hasMail ? "pending" : "skipped",
+           hasMail ? "pending" : "skipped",
         )
         .run();
 
@@ -308,26 +336,48 @@ export async function onRequestPost(context: Context): Promise<Response> {
   }
 
   // 7. 再发邮件（附件随邮件带走；没配邮件时附件不留存，这一点要在交付说明里写清楚）
-  let mailed = false;
-  let mailError = "";
+  let internalMailId = "";
+  let customerMailId = "";
+  let internalMailError = "";
+  let customerMailError = "";
   if (hasMail) {
+    const attachment = file
+      ? { filename: file.name || "reference-image", content: toBase64(await file.arrayBuffer()) }
+      : null;
     try {
-      const attachment = file
-        ? { filename: file.name || "reference-image", content: toBase64(await file.arrayBuffer()) }
-        : null;
-      await sendNotification(env, lead, attachment);
-      mailed = true;
+      internalMailId = (await sendNotification(env, lead, attachment)).id;
     } catch (error) {
-      mailError = error instanceof Error ? error.message : String(error);
+      internalMailError = error instanceof Error ? error.message : String(error);
+    }
+    try {
+      customerMailId = (await sendCustomerConfirmation(env, lead)).id;
+    } catch (error) {
+      customerMailError = error instanceof Error ? error.message : String(error);
     }
   }
 
   // 8. 回写邮件状态
   if (hasDb) {
-    const status = hasMail ? (mailed ? "sent" : "failed") : "skipped";
+    const internalStatus = hasMail ? (internalMailId ? "accepted" : "failed") : "skipped";
+    const customerStatus = hasMail ? (customerMailId ? "accepted" : "failed") : "skipped";
     try {
-      await env.DB.prepare("UPDATE leads SET mail_status = ?, mail_error = ? WHERE submission_key = ?")
-        .bind(status, mailError.slice(0, 500), lead.submission_key)
+      await env.DB.prepare(
+        `UPDATE leads SET mail_status = ?, mail_error = ?,
+         internal_mail_status = ?, internal_mail_id = ?, internal_mail_error = ?,
+         customer_mail_status = ?, customer_mail_id = ?, customer_mail_error = ?
+         WHERE submission_key = ?`,
+      )
+        .bind(
+          internalStatus === "accepted" && customerStatus === "accepted" ? "accepted" : "partial_or_failed",
+          [internalMailError, customerMailError].filter(Boolean).join(" | ").slice(0, 500),
+          internalStatus,
+          internalMailId,
+          internalMailError.slice(0, 500),
+          customerStatus,
+          customerMailId,
+          customerMailError.slice(0, 500),
+          lead.submission_key,
+        )
         .run();
     } catch {
       // 回写失败不影响询盘本身，已经存下了
@@ -335,9 +385,16 @@ export async function onRequestPost(context: Context): Promise<Response> {
   }
 
   // 有 D1：邮件失败也算成功（询盘没丢）。无 D1：邮件失败必须报错。
-  if (!mailed && !hasDb) {
-    return json({ ok: false, error: mailError || "Mail delivery failed" }, 500);
+  if (!internalMailId && !customerMailId && !hasDb) {
+    return json({ ok: false, error: internalMailError || customerMailError || "Mail delivery failed" }, 500);
   }
 
-  return json({ ok: true, stored, mailed, attachment: file ? file.name : null });
+  return json({
+    ok: true,
+    stored,
+    mailed: Boolean(internalMailId || customerMailId),
+    internalMail: internalMailId ? "accepted" : "failed",
+    customerMail: customerMailId ? "accepted" : "failed",
+    attachment: file ? file.name : null,
+  });
 }
