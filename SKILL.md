@@ -116,14 +116,18 @@ npm run check      # astro check：类型与常见错误
 
 ### 5. 发布到 Cloudflare Pages
 
-```bash
-npx wrangler login                                                                  # 浏览器授权
+**Cloudflare 生产认证固定使用后台创建的 API Token，禁止使用 Wrangler OAuth 登录。** Token 只放在本机环境变量或 CI Secret，通过 `Authorization: Bearer $CLOUDFLARE_API_TOKEN` 直连 Cloudflare REST API。需要 `CLOUDFLARE_ACCOUNT_ID`、Pages 项目名和覆盖 Pages 项目/部署、D1（如使用）及项目密钥管理的最小权限。不要索取 Cloudflare 密码，不要把 token 写入仓库、前端代码、日志或截图。
+
+```powershell
+$env:CLOUDFLARE_API_TOKEN = '<后台 API Token>'   # 仅示意，不提交
+$env:CLOUDFLARE_ACCOUNT_ID = '<Account ID>'
+$headers = @{ Authorization = "Bearer $env:CLOUDFLARE_API_TOKEN"; 'Content-Type' = 'application/json' }
+Invoke-RestMethod 'https://api.cloudflare.com/client/v4/user/tokens/verify' -Headers $headers
 npm run build
-npx wrangler pages project create <project> --production-branch main                # 首次才需要
-npx wrangler pages deploy dist --project-name <project> --branch main
+# 使用 Pages REST API 创建/更新项目、上传 dist、配置密钥并查询部署状态
 ```
 
-让用户自己跑 `wrangler login`，**永远不要索取 Cloudflare 密码**。默认完成询盘落库和双邮件，详细要求见 [双邮件规范](references/inquiry-email-defaults.md)。先把密钥配好再**重新部署**（Pages 密钥只对新部署生效）。完整命令、密钥分类、D1 / Turnstile / Resend 接线、域名绑定、线上验证，见 [references/deploy-cloudflare.md](references/deploy-cloudflare.md)。
+不要运行 `npx wrangler login`，也不要把 Wrangler OAuth token 当成部署凭据。Wrangler 只按本技能的本地 Pages Function 调试说明使用。默认完成询盘落库和双邮件，详细要求见 [双邮件规范](references/inquiry-email-defaults.md)。先把密钥配好再**重新部署**（Pages 密钥只对新部署生效）。完整 API 示例、密钥分类、D1 / Turnstile / Resend 接线、域名绑定、线上验证，见 [references/deploy-cloudflare.md](references/deploy-cloudflare.md)。
 
 新建 DMARC 记录默认不配置 `rua` / `ruf` 报告接收地址，只有用户明确要求才启用报告邮件；已有记录的保留与关闭规则见上述部署参考。
 
@@ -205,7 +209,7 @@ npx wrangler pages deploy dist --project-name <project> --branch main
 | `references/performance.md` | 性能预算与实测：`examples/_tools/perf.mjs` 怎么跑、动效与 React island 的真实开销对照、交付前必报的三个数字 |
 | `examples/_tools/optimize-images.mjs` | 把客户给的原图按宽度压成 WebP（首屏图可选出 AVIF），配 jobs.json 使用 |
 | `references/inquiry-email-defaults.md` | 默认必做的双邮件：配置、落库、独立状态、幂等重试、收发信验收 |
-| `references/deploy-cloudflare.md` | Cloudflare Pages 全流程：部署命令、密钥分类、D1/Turnstile/Resend、noindex 锁、域名、线上验证 |
+| `references/deploy-cloudflare.md` | Cloudflare Pages 全流程：API Token 直连部署、密钥分类、D1/Turnstile/Resend、noindex 锁、域名、线上验证 |
 | `references/content-and-keywords.md` | 持续出内容：关键词导入、写作前分析、信息增益、反批量垃圾内容 |
 | `references/images.md` | 图片阶段与尺寸、真实图片优化、生图 API，以及可选的产品图去背流程 |
 | `templates/user-intake.md` | 分阶段问用户的采集模板（不要整张丢给用户） |

@@ -112,12 +112,7 @@ python scripts/audit-internal-links.py starter/dist --site https://example.com -
 
 ## 部署到 Cloudflare Pages
 
-```bash
-npx wrangler login
-npm run build
-npx wrangler pages project create <project> --production-branch main   # 首次才需要
-npx wrangler pages deploy dist --project-name <project> --branch main
-```
+生产部署认证固定使用 Cloudflare 控制台创建的 API Token，直连 Cloudflare REST API。不要执行 `npx wrangler login`，不要索取 Cloudflare 密码，也不要把 token 写入仓库或前端代码。将 token 放在 `CLOUDFLARE_API_TOKEN`，账户 ID 放在 `CLOUDFLARE_ACCOUNT_ID`，请求使用 `Authorization: Bearer $CLOUDFLARE_API_TOKEN`。部署前先调用 `/user/tokens/verify`，再通过 Pages API 创建/更新项目、上传 `dist`、配置密钥并查询状态。详细步骤见 [references/deploy-cloudflare.md](references/deploy-cloudflare.md)。
 
 表单链路顺序固定：解析请求体 → 蜜罐 → 校验 → Turnstile 服务端 siteverify → 频率限制 → **先写 D1 → 再发邮件** → 回写 `mail_status`。有 D1 时邮件失败也返回成功；没有 D1 也没有邮件配置时直接 500，不假装成功。
 

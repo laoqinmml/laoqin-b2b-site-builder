@@ -4,32 +4,35 @@
 
 - Node 18+，项目能 `npm run build`
 - 一个 Cloudflare 账号（免费套餐够用）
-- 让**用户自己**执行 `npx wrangler login`，浏览器授权即可——不要索取 Cloudflare 密码，也不要索取 API Token（除非要做代部署服务）
+- Cloudflare 控制台创建一个最小权限 API Token，并将它安全地放入 `CLOUDFLARE_API_TOKEN`。生产认证固定走 REST API Bearer Token，不走 Wrangler OAuth，也不索取 Cloudflare 密码
 
-## 首次部署
+## 首次部署（REST API）
+
+先验证 token，再调用 Cloudflare Pages API。下面的请求只展示认证和项目创建，上传 `dist`、配置密钥和查询部署状态也必须沿用同一 Bearer token。
 
 ```bash
-npx wrangler login
+# PowerShell 示例。token 只从安全的本机 Secret/CI Secret 注入，不写入文件或日志。
+$headers = @{ Authorization = "Bearer $env:CLOUDFLARE_API_TOKEN"; "Content-Type" = "application/json" }
+Invoke-RestMethod "https://api.cloudflare.com/client/v4/user/tokens/verify" -Headers $headers
+
 npm run build
-npx wrangler pages project create <project> --production-branch main   # wrangler 4 不会自动建项目
-npx wrangler pages deploy dist --project-name <project> --branch main
+$body = @{ name = "<project>"; production_branch = "main" } | ConvertTo-Json
+Invoke-RestMethod "https://api.cloudflare.com/client/v4/accounts/$env:CLOUDFLARE_ACCOUNT_ID/pages/projects" -Method Post -Headers $headers -Body $body
 ```
 
-后续更新只要：
+后续更新通过 `POST /accounts/{account_id}/pages/projects/{project}/deployments` 上传构建产物，使用同一 `Authorization: Bearer` 请求头。用 `GET /accounts/{account_id}/pages/projects/{project}/deployments` 回读部署状态和 URL。项目已存在时不要重复创建，先查询再更新。
 
-```bash
-npm run build && npx wrangler pages deploy dist --project-name <project> --branch main
-```
+**禁止**在生产认证或部署步骤中运行 `npx wrangler login`、依赖 Wrangler OAuth token，或把 token 放进 `wrangler.toml`、`.env`、前端代码、日志和截图。Wrangler 仅可按本技能的本地 Pages Function 调试说明使用。
 
 ## 密钥分三类，别混
 
 | 类别 | 放哪 | 例子 |
 | --- | --- | --- |
 | 构建期公开 | `.env`（会打进前端代码） | `PUBLIC_TURNSTILE_SITE_KEY` |
-| 运行时密钥 | 本地 `.dev.vars`；生产 `npx wrangler pages secret bulk` | `TURNSTILE_SECRET_KEY`、`RESEND_API_KEY`、`NOTIFY_EMAIL` |
+| 运行时密钥 | 本地 `.dev.vars`；生产通过 Pages API 或控制台项目设置写入 | `TURNSTILE_SECRET_KEY`、`RESEND_API_KEY`、`NOTIFY_EMAIL` |
 | 绑定 | `wrangler.jsonc` | D1 的 `DB` |
 
-**Pages 的密钥只对新的部署生效**：设完密钥必须重新 `npm run build && wrangler pages deploy`，否则这次线上还是没有这些变量。
+**Pages 的密钥只对新的部署生效**：通过 API 或控制台设完密钥后，必须重新 `npm run build` 并调用 Pages Deployments API，否则线上仍没有这些变量。
 
 ## 询盘落库（D1）
 
@@ -102,10 +105,7 @@ curl -s -w "\nHTTP:%{http_code}\n" -X POST http://127.0.0.1:5222/api/contact \
 2. `.env` 写 `PUBLIC_TURNSTILE_SITE_KEY`，`src/config.ts` 的 `features.turnstile` 开成 `true`（组件才渲染 widget）。
 3. 生产密钥：
 
-```bash
-echo '{"TURNSTILE_SECRET_KEY":"0x..."}' > cf-secrets.json
-npx wrangler pages secret bulk cf-secrets.json --project-name <project>
-```
+通过 Cloudflare Pages API 或控制台项目设置写入 `TURNSTILE_SECRET_KEY`。请求使用 `Authorization: Bearer $CLOUDFLARE_API_TOKEN`，secret 内容只在请求体中传输，不落盘。
 
 widget 和服务端 siteverify **两处都要有**，只做前端等于没做。测试密钥（`1x…`）任何 token 都通过，上线前必须换成真实密钥。
 
@@ -113,10 +113,7 @@ widget 和服务端 siteverify **两处都要有**，只做前端等于没做。
 
 按 [询盘双邮件规范](inquiry-email-defaults.md) 实现内部通知和客户确认，分别保存状态、幂等键与投递事件。旧 starter 的单个 `mail_status` 仅代表旧实现，必须扩展两通道后验收。发信域名验证不代表业务邮箱能收信；还需确认接收 MX、实际邮箱或转发目标。
 
-```bash
-echo '{"RESEND_API_KEY":"re_xxx","NOTIFY_EMAIL":"sales@yourdomain.com","FROM_EMAIL":"website@yourdomain.com"}' > cf-secrets.json
-npx wrangler pages secret bulk cf-secrets.json --project-name <project>
-```
+通过 Cloudflare Pages API 或控制台项目设置写入 `RESEND_API_KEY`、`NOTIFY_EMAIL`、`FROM_EMAIL`。请求使用 `Authorization: Bearer $CLOUDFLARE_API_TOKEN`，secret 内容只在请求体中传输，不落盘。
 
 发件域名先在 Resend 里验证，否则只能从 `onboarding@resend.dev` 发测试邮件。MailChannels 免费发信已停服，不要照抄老教程。
 
@@ -160,8 +157,9 @@ Pages 项目 → Custom domains → 添加域名，按提示在 DNS 里加 CNAME
 
 ## 常见错误
 
-1. wrangler 的 OAuth token 每 1 小时过期；直连 Cloudflare API 报 401/403，先 `npx wrangler whoami`。
-2. `wrangler pages project create` 没跑就 deploy，报项目不存在。
+1. Cloudflare API 返回 401/403 时，先检查 token 是否过期、账户 ID 是否正确、权限是否覆盖目标资源，禁止改回 Wrangler OAuth。
+2. Pages 项目未先通过 REST API 创建或查询，部署会报项目不存在。
 3. 设完密钥没重新部署，线上还是旧变量。
 4. Cloudflare 的 Email Address Obfuscation 默认开着，会把页面上的 `mailto:` 改写成 `/cdn-cgi/l/email-protection`；邮箱点不了就去 Scrape Shield 关掉。
 5. 忘了给 `/api/contact` 配 Turnstile secret，病毒式刷单会直接进 D1。
+
