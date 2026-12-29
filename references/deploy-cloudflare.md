@@ -162,4 +162,3 @@ Pages 项目 → Custom domains → 添加域名，按提示在 DNS 里加 CNAME
 3. 设完密钥没重新部署，线上还是旧变量。
 4. Cloudflare 的 Email Address Obfuscation 默认开着，会把页面上的 `mailto:` 改写成 `/cdn-cgi/l/email-protection`；邮箱点不了就去 Scrape Shield 关掉。
 5. 忘了给 `/api/contact` 配 Turnstile secret，病毒式刷单会直接进 D1。
-
