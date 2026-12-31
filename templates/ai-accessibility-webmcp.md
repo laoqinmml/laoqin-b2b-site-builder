@@ -26,7 +26,7 @@ public/webmcp.json
 
 ## Important URLs
 - Home: /
-- Sitemap: /sitemap.xml
+- Sitemap: /sitemap-index.xml
 - Robots: /robots.txt
 - WebMCP schema: /webmcp.json
 

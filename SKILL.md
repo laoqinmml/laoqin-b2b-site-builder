@@ -112,7 +112,7 @@ npm run build      # 必须真跑，构建失败先修
 npm run check      # astro check：类型与常见错误
 ```
 
-再做静态自审（截图 + console 报错 + 4xx + 横向溢出），脚本用法见 [examples/README.md](examples/README.md)。交付前逐条过 [references/astro-project.md](references/astro-project.md) 的检查清单：唯一 title、唯一 description、一个 H1、canonical、图片 alt、每页有入口，`robots.txt` / `sitemap.xml` / `404` / `llms.txt` / `webmcp.json` 都在 `dist/` 里。手机 390 宽不能有横向滚动。
+再做静态自审（截图 + console 报错 + 4xx + 横向溢出），脚本用法见 [examples/README.md](examples/README.md)。交付前逐条过 [references/astro-project.md](references/astro-project.md) 的检查清单：唯一 title、唯一 description、一个 H1、canonical、图片 alt、每页有入口；确认 `robots.txt`、Astro sitemap index（`dist/sitemap-index.xml`）及其子 sitemap、`404`、`llms.txt`、`webmcp.json` 均生成。核对 sitemap index 能打开且列出的子 sitemap 均可访问，只包含公开、canonical 且允许收录的 URL；排除 404、后台、感谢页、重定向旧地址及带 noindex 的页面。`robots.txt` 应允许目标页面抓取并指向 `https://<正式域名>/sitemap-index.xml`。手机 390 宽不能有横向滚动。
 
 ### 5. 发布到 Cloudflare Pages
 
@@ -133,7 +133,7 @@ npm run build
 
 ### 6. 上线后
 
-确认线上 URL 能打开、手机能看、表单能收到；接 Google Search Console 并提交 sitemap；预售期保持 noindex 三层锁，客户确认后再解锁。需要持续出内容时走 [references/content-and-keywords.md](references/content-and-keywords.md)。
+确认线上 URL 能打开、手机能看、表单能收到；收录开放后接入 Google Search Console，提交 `robots.txt` 中声明的准确 sitemap index URL（Astro 默认通常是 `https://<正式域名>/sitemap-index.xml`），并在线验证 sitemap index 与子 sitemap 返回成功且只含可收录规范 URL。预售期保持 noindex 三层锁，客户确认后再解锁。需要持续出内容时走 [references/content-and-keywords.md](references/content-and-keywords.md)。
 
 ## 可选分支
 
@@ -155,7 +155,8 @@ npm run build
 - `npm run build` 真跑过，产物在 `dist/`
 - 每页唯一 title/description、恰好一个 H1、canonical 正确
 - 全站文字字号不小于 14px；导航、页脚、产品卡片和图库链接具有 hover 与键盘焦点反馈
-- `dist/` 里有 `robots.txt`、`sitemap.xml`、`404`、`llms.txt`、`webmcp.json`
+- `dist/` 里有 `robots.txt`、`sitemap-index.xml` 及其子 sitemap、`404`、`llms.txt`、`webmcp.json`；sitemap index 与全部子 sitemap 可成功读取
+- Sitemap 只列入公开、canonical、允许索引且非重定向的页面；`robots.txt` 的 Sitemap 行指向正式域名下实际存在的 sitemap index；收录开放后向 Search Console 提交这个准确 URL
 - 手机 390 宽下 `scrollWidth === innerWidth`，无横向滚动
 - console 报错 0、4xx 0
 - 动效守规：`prefers-reduced-motion: reduce` 下内容立即可见（截图自审默认就是这个状态）；位移只出现在 hover；时长在 160/320/620ms 三档内

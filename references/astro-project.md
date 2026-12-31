@@ -130,7 +130,9 @@ src/styles/global.css      基础排版与组件样式
 - [ ] 语义化地标：`header` / `nav` / `main` / `section` / `article` / `footer`
 - [ ] 表单字段有 label、必要的 `autocomplete`、`data-webmcp-form` 注释
 - [ ] 重要链接/按钮文字能看懂（不要「点击这里」）
-- [ ] `robots.txt`、`sitemap.xml`、`404`、`llms.txt`、`webmcp.json` 都在 `dist/`
+- [ ] `robots.txt`、`sitemap-index.xml` 及其子 sitemap、`404`、`llms.txt`、`webmcp.json` 都在 `dist/`；sitemap index 与每个子 sitemap 均可访问
+- [ ] Sitemap 只包含公开、canonical、允许索引且非重定向的页面；排除 404、后台、感谢页和带 noindex 的页面
+- [ ] `robots.txt` 的 Sitemap 行指向正式域名下实际存在的 sitemap index；开放收录后向 Search Console 提交该准确 URL
 
 ## 表单与 AI 友好
 
@@ -143,5 +145,5 @@ src/styles/global.css      基础排版与组件样式
 2. 构建产物里要有 `/api/contact` 的 worker（Pages Function），别只做前端校验就说能收询盘。
 3. 装饰性大图形要 `html, body { overflow-x: clip; }`，否则手机端横向滚动。
 4. 卡片网格用 `minmax(0, 1fr)`，长单词和大数字不会撑破列。
-5. 用 `@astrojs/sitemap` 时必须在 `astro.config.mjs` 设 `site`，否则 sitemap 里是空域名。
+5. 用 `@astrojs/sitemap` 时必须在 `astro.config.mjs` 设 `site`，否则 sitemap 里是空域名。Astro 默认生成 `sitemap-index.xml` 和编号子 sitemap（如 `sitemap-0.xml`），不要假设入口叫 `sitemap.xml`；`robots.txt` 与 Search Console 都应使用构建和线上实际存在的 sitemap index URL，并确认其中没有 noindex、重定向、后台、感谢页或 404。
 6. 每次改完跑 `npm run check` 和 `npm run build`，别靠肉眼确认。
